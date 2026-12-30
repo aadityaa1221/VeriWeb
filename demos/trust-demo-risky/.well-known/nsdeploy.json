@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "mock_lab",
+      "front_man": "fixture_guide",
+      "aliases": [
+        "mock_lab",
+        "fixture_guide"
+      ],
+      "url": "mock_lab"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

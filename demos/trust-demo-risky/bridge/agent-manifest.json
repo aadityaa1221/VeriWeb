@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "mock_lab"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

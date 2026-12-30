@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "dataset_helper",
+      "front_man": "dataset_guide",
+      "aliases": [
+        "dataset_helper",
+        "dataset_guide"
+      ],
+      "url": "dataset_helper"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

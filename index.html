@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Scan agentic websites, inspect permissions and verify signed trust cards in your browser."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>VeriWeb · Agent trust scanner</title>
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./fonts/ibm-plex-sans-latin-400-normal.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./fonts/ibm-plex-sans-latin-500-normal.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./packages/veriweb-trust-card.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <a class="brand" href="./"><img src="mark.svg" width="28" height="28" alt="" />VeriWeb</a>
+        <span class="profile">MVP profile 0.3</span>
+        <div class="push row tools">
+          <span class="native">100% browser-native <span>·</span> Zero backend</span>
+          <button class="plain" id="guide"><i data-icon="book"></i>Docs</button>
+          <button class="plain" id="theme" aria-label="Switch color theme"><i data-icon="moon"></i></button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <div class="intro">
+            <h1>Agent trust scanner</h1>
+            <p>Inspect public files, review agent permissions and verify signed trust cards</p>
+            <form id="scanner" class="row">
+              <i data-icon="globe"></i>
+              <input
+                type="text"
+                required
+                inputmode="url"
+                autocomplete="url"
+                spellcheck="false"
+                aria-label="Agent site URL"
+                id="url"
+                placeholder="https://your-agent.site/"
+              />
+              <button class="primary" id="scan"><i data-icon="scan"></i>Scan site</button>
+            </form>
+            <div class="row presets">
+              <span>Presets</span>
+              <button data-preset="self" aria-label="VeriWeb (self)">VeriWeb <span>(self)</span></button>
+              <button data-preset="demo_ok" aria-label="Clean peer demo">Clean peer <span>demo</span></button>
+              <button data-preset="demo_risky" aria-label="Risky peer demo">
+                Risky peer <span>demo</span>
+              </button>
+            </div>
+            <div id="notice" role="status"></div>
+          </div>
+          <figure
+            class="imprint"
+            id="imprint"
+            aria-label="Manifest fingerprint"
+            title="Each tick represents one digit of the manifest digest. Check the full SHA-256 values below to compare files."
+            hidden
+          >
+            <div id="engraving" aria-hidden="true"></div>
+            <figcaption>Manifest SHA-256 <code id="short-hash"></code></figcaption>
+          </figure>
+        </div>
+      </section>
+      <div class="wrap">
+        <nav id="tabs" class="row" role="tablist" aria-label="Audit tools">
+          <button role="tab" aria-selected="true" id="tab-home" aria-controls="home">
+            <i data-icon="report"></i><span>Overview<span> &amp; trust card</span></span>
+          </button>
+          <button role="tab" aria-selected="false" id="tab-graph" aria-controls="graph">
+            <i data-icon="network"></i
+            ><span><span>Agent </span><span class="short">Topology</span><span>topology</span></span>
+          </button>
+          <button role="tab" aria-selected="false" id="tab-studio" aria-controls="studio">
+            <i data-icon="wrench"></i><span>Fix &amp; sign<span> studio</span></span>
+          </button>
+          <button role="tab" aria-selected="false" id="tab-workbench" aria-controls="workbench">
+            <i data-icon="terminal"></i
+            ><span><span>Agent </span><span class="short">Workbench</span><span>workbench</span></span>
+          </button>
+        </nav>
+        <div class="row toolbar" id="target">
+          <div class="report-meta" aria-live="polite">
+            <h2 id="host">Reading public files…</h2>
+            <span id="timing"></span>
+          </div>
+          <button class="secondary push" id="compare"><i data-icon="compare"></i>Compare</button>
+          <button class="secondary" id="export" aria-label="Export report">
+            <i data-icon="download"></i><span>Export<span> report</span></span>
+          </button>
+        </div>
+        <section role="tabpanel" id="home" aria-labelledby="tab-home">
+          <div id="metrics" class="panel"></div>
+          <div class="columns">
+            <section class="panel checklist" aria-label="Audit checks">
+              <div class="row panelhead">
+                <h3>Audit checks</h3>
+                <button
+                  class="plain push"
+                  aria-label="Search checks"
+                  id="find"
+                  aria-controls="search"
+                  aria-expanded="false"
+                >
+                  <i data-icon="search"></i>
+                </button>
+              </div>
+              <input
+                hidden
+                id="search"
+                type="search"
+                placeholder="Search checks"
+                aria-label="Filter audit checks"
+              />
+              <div class="row" id="filters" role="group" aria-label="Filter checks"></div>
+              <div id="checks"></div>
+            </section>
+            <aside>
+              <section class="panel trust-panel">
+                <div class="row panelhead">
+                  <h3>Trust card</h3>
+                  <button class="plain push" id="embed" aria-expanded="false" aria-controls="snippet">
+                    <i data-icon="code"></i>Embed
+                  </button>
+                </div>
+                <div id="card"></div>
+                <div id="snippet" hidden>
+                  <pre id="embedtext"></pre>
+                  <button class="secondary" data-copy="embedtext">Copy embed code</button>
+                </div>
+              </section>
+              <section class="panel padded">
+                <h3>SHA-256 digests</h3>
+                <div id="digests"></div>
+              </section>
+              <details class="panel padded">
+                <summary>Public files</summary>
+                <div id="files"></div>
+              </details>
+              <details class="panel padded">
+                <summary>How scoring works</summary>
+                <p>
+                  Start at 100. Subtract 20 per failure and 5 per warning, down to zero. An unreadable
+                  manifest scores zero. Informational items carry no penalty.
+                </p>
+                <p>
+                  A+ starts at 97, A at 90, B at 80, C at 70 and D at 60. File conformance covers S1–F1. The
+                  trust score also includes T1–T6. Runtime and live model tests require the official checker.
+                </p>
+              </details>
+            </aside>
+          </div>
+        </section>
+        <section role="tabpanel" hidden id="graph" aria-labelledby="tab-graph" class="panel padded">
+          <div class="row">
+            <h3>Agent topology</h3>
+            <button class="secondary push" id="out" aria-label="Zoom out">−</button
+            ><button class="secondary" id="fit">Fit</button
+            ><button class="secondary" id="in" aria-label="Zoom in">+</button>
+          </div>
+          <div id="legend" class="row"></div>
+          <div class="plot">
+            <svg
+              id="dag"
+              role="group"
+              aria-label="Agent network. Drag to pan. Select a node for details."
+            ></svg>
+            <aside id="inspector" hidden></aside>
+          </div>
+          <p>
+            Select an agent or tool to trace its connections and inspect permissions. Drag the graph to pan.
+          </p>
+        </section>
+        <section role="tabpanel" hidden id="studio" aria-labelledby="tab-studio">
+          <div class="columns studio">
+            <section class="panel padded">
+              <h3>Recommended fixes</h3>
+              <div id="plan"></div>
+              <div class="row" id="patch-tabs"></div>
+              <pre id="patch"></pre>
+              <div class="row patch-actions">
+                <button class="secondary" data-copy="patch"><i data-icon="copy"></i>Copy patch</button
+                ><button class="plain" id="clean">Scan clean peer</button>
+              </div>
+              <p id="patch-help"></p>
+            </section>
+            <aside>
+              <section class="panel padded">
+                <h3>Sign agent-facts.json</h3>
+                <p>
+                  Sign the current snapshot with a new local ECDSA P-256 key. Signing preserves the report’s
+                  findings.
+                </p>
+                <form id="sign">
+                  <label
+                    >Publisher name<input
+                      required
+                      id="publisher"
+                      maxlength="80"
+                      placeholder="Your organization"
+                  /></label>
+                  <button class="primary"><i data-icon="pen"></i>Review &amp; sign</button>
+                </form>
+                <p role="status" id="sign-status"></p>
+                <div hidden id="signed">
+                  <pre id="signed-text"></pre>
+                  <button class="secondary" id="download-facts">Download agent-facts.json</button>
+                  <p>
+                    Keep the private key secret. Never commit or share it. The key is lost when you sign
+                    again, rescan or close this tab.
+                  </p>
+                  <button class="plain" id="backup">Download private JWK</button>
+                </div>
+              </section>
+              <section class="panel padded">
+                <h3>Verify a custom card</h3>
+                <form id="verify">
+                  <textarea
+                    required
+                    id="custom"
+                    aria-label="Custom agent facts"
+                    placeholder="Paste agent-facts.json"
+                  ></textarea>
+                  <input type="file" id="facts-file" aria-label="Upload agent facts" accept=".json" /><button
+                    class="secondary"
+                  >
+                    Verify against scan
+                  </button>
+                  <p id="verdict" role="status"></p>
+                </form>
+              </section>
+            </aside>
+          </div>
+        </section>
+        <section role="tabpanel" hidden id="workbench" aria-labelledby="tab-workbench">
+          <details class="panel padded" id="offline">
+            <summary>Offline JSON paste mode</summary>
+            <p>Inspect public JSON without sending a request. An offline scan can’t check CORS.</p>
+            <form id="draft">
+              <label
+                >Site origin<input type="url" id="origin" required placeholder="https://example.org/"
+              /></label>
+              <label>Upload JSON files<input multiple type="file" id="upload" accept=".json" /></label>
+              <label>agent-manifest.json<textarea id="manifest" required></textarea></label>
+              <label
+                >Network JSON or a map of filenames to network objects<textarea
+                  id="networks"
+                  required
+                ></textarea>
+              </label>
+              <label>links.json (optional)<textarea id="links"></textarea></label>
+              <label>agent-facts.json (optional)<textarea id="facts"></textarea></label>
+              <button class="primary">Audit draft</button>
+              <p id="draft-status" role="status"></p>
+            </form>
+          </details>
+          <section id="assistant" class="panel padded assistant" aria-labelledby="assistant-heading">
+            <h2 id="assistant-heading">Ask VeriWeb</h2>
+            <p>
+              Ask about a finding or compare two public peers. Open AI model settings, select Connect with
+              Otari (US) or (EU), or add your own key. The default model is
+              <code>alibaba/qwen3.8-flash</code>.
+            </p>
+            <p>
+              Your chosen provider receives your chat and any page data the assistant reads. You confirm
+              signed exports. Scans and signing work without a key.
+            </p>
+            <p id="assistant-status" role="status">
+              Connecting the assistant… You can still use the scanner if it fails to load.
+            </p>
+            <div id="agent-app">
+              <div data-ns-slot="header"></div>
+              <div data-ns-slot="settings"></div>
+              <div class="assistant-panels">
+                <div data-ns-slot="chat"></div>
+                <div data-ns-slot="agents"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+        <footer class="row">
+          <div>
+            <strong>VeriWeb</strong> · MIT licensed<span class="local-note">
+              · 100% browser-native · Zero backend</span
+            >
+            <p>
+              Public files are fetched directly from the target. Signing keys stay in this tab unless you
+              download them. AI use sends chat and tool results to your chosen provider.
+            </p>
+          </div>
+          <veriweb-trust-card site="./" verify-url="./"></veriweb-trust-card>
+        </footer>
+      </div>
+    </main>
+    <dialog id="docs" aria-labelledby="guide-heading">
+      <form method="dialog">
+        <button class="plain push" aria-label="Close guide"><i data-icon="close"></i></button>
+      </form>
+      <h2 id="guide-heading">Using VeriWeb</h2>
+      <p>
+        Scan a public agent site or network URL. The scanner fetches public files directly with credentials
+        omitted. No AI key is needed. If CORS blocks the files, try the offline editor in Agent workbench.
+      </p>
+      <h3>Try a trust review</h3>
+      <p>
+        Open the risky peer demo. Inspect T1–T5 and the mock action in Agent topology. Review the closed
+        policy in Fix &amp; sign studio. Compare with Clean peer demo to see what changes.
+      </p>
+      <p>
+        Verified means a signature matches the included public key, origin and current digests. Confirm key
+        ownership separately. Scores describe published files and can’t prove how a tool behaves.
+      </p>
+      <p>
+        The engraved pattern represents the manifest digest. Use the full SHA-256 values to compare files. The
+        card signature is checked separately.
+      </p>
+      <p>
+        Use HTTPS when hosting, with public CORS on the bundle. Run the official checker separately to verify
+        model calls and consent.
+      </p>
+      <a
+        href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/conformance/README.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Official conformance guide</a
+      >
+    </dialog>
+    <dialog id="comparison" aria-labelledby="compare-heading">
+      <form method="dialog">
+        <button class="plain push" aria-label="Close comparison"><i data-icon="close"></i></button>
+      </form>
+      <h2 id="compare-heading">Compare sites</h2>
+      <form id="pair">
+        <label>Compare active scan with<input type="url" id="second" required autofocus /></label
+        ><button class="primary">Compare sites</button>
+      </form>
+      <div id="diff" aria-live="polite"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

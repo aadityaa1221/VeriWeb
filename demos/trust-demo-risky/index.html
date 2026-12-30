@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Risky Peer Fixture</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <div class="banner">Intentionally flawed test fixture for VeriWeb — harmless mock actions only.</div>
+    <main>
+      <b class="tag">Adversarial sample</b>
+      <h1>Risky Peer Fixture</h1>
+      <section>
+        <h2>What should a scanner catch?</h2>
+        <p>
+          This manifest was changed from closed to open after signing. The published signature still matches
+          the old policy. A fresh scan should flag a digest mismatch, an open policy with an irreversible
+          action, and excessive instruction length.
+        </p>
+        <p>
+          <code>delete_mock_record</code> asks for confirmation and always leaves the fictional record
+          untouched. There are no shared bridge actions.
+        </p>
+        <a id="back" href="./">Scan this fixture in VeriWeb ↗</a>
+      </section>
+      <script type="module">
+        import { presets } from './presets.js'
+        document.querySelector('#back').href =
+          presets.self + '?site=' + encodeURIComponent(presets.demo_risky)
+      </script>
+      <section class="assistant" id="assistant">
+        <h2>Simulation only</h2>
+        <p>
+          AI use is optional. Your provider receives chat and tool results. The mock action requires approval
+          and never deletes data.
+        </p>
+        <p id="assistant-status" role="status">Connecting the assistant… The page works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="settings"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

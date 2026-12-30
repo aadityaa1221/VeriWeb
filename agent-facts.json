@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "profile": "wwaw-mvp-0.3",
+  "site_origin": "http://localhost:8081",
+  "manifest_sha256": "c99a6d32a8d99740db91d00331ef5e6f146ec710eaa462073a80569475f2834a",
+  "networks_sha256": {
+    "veriweb_advisor": "7d5977b47e0a54bc112ebfba5d1b2c531cbf22c7b5d7a8fc1e31de9d1fc7c549"
+  },
+  "issued_at": "2026-12-29T06:53:47.392Z",
+  "publisher": "VeriWeb",
+  "notes": "Self-issued integrity record.",
+  "public_jwk": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "ytAe83MNHzqtQy3UIzOAS98f55wzYt-kSuLipb7bhNU",
+    "y": "JNxgFj1pB-UNwsvNofd5ssOg_X1biHWUymHiJOcLRPM",
+    "crv": "P-256"
+  },
+  "signature_b64": "e06io7Stt8IGtttuMI+ZoBvEP/Ozn7TZ5fndCZ3Ba+4aHMuDMHTlVL5JYeuU8Xrhmqsla0pcdhvq8N2xl7Ruuw=="
+}

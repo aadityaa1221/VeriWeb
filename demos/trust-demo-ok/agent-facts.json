@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "profile": "wwaw-mvp-0.3",
+  "site_origin": "http://127.0.0.1:8082",
+  "manifest_sha256": "c6d81c0fbdbf4c29bba27ffb791a4266643f6f643db3ca216b4ac544082183b9",
+  "networks_sha256": {
+    "dataset_helper": "018c934b485c5ba2c3b605c8a53ae75d9e0745805edb9f37d6a10be946888b62"
+  },
+  "issued_at": "2026-12-29T06:53:47.426Z",
+  "publisher": "Open Civic Data",
+  "notes": "Self-issued integrity record.",
+  "public_jwk": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "zkvLNS-yzYstFCOm8NDtgPEAk9YNLbc5t7OvCYUTvRs",
+    "y": "AC7MAdLqZICCgpg1IFjOhSsw-GLXrpX6KNYcp4vqdJo",
+    "crv": "P-256"
+  },
+  "signature_b64": "W7s0lZqK9ihDD7yZCyLXHSzL7J0lBMEfpXlW5AhQgkgVAfqmYHbIkJllBsj6+P/1/beasg5/xb6162w6tfSQOw=="
+}

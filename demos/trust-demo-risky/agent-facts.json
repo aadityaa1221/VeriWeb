@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "profile": "wwaw-mvp-0.3",
+  "site_origin": "http://[::1]:8083",
+  "manifest_sha256": "c4bdbcd6462cd23f30a3b69bf17aedd7e7939e76d7ad78405824fa27d589acc1",
+  "networks_sha256": {
+    "mock_lab": "bd6c7c29fd857b9d7f329148462f27024b68ccd4139d5abf3600c9ee9fa3df93"
+  },
+  "issued_at": "2026-12-29T06:53:47.458Z",
+  "publisher": "Risky Peer Fixture",
+  "notes": "Intentionally outdated manifest.",
+  "public_jwk": {
+    "key_ops": [
+      "verify"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "tXjUXvjmvCHmGWLmHjeJOTsiHtc6rGfjfyBN6zIgoVc",
+    "y": "cU8szxgWqqPIjKElu5JLZz7xKTQ1-t9q-MtApZ4P0ig",
+    "crv": "P-256"
+  },
+  "signature_b64": "bgtykcjD5TsRMOOKUp2eXXBqMXHNvGRbGtxKJ5HviKLv+njhY93EZ/zD6EVjMPcAehSxxODTiA/4mqKrdkkxbw=="
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "veriweb_advisor",
+      "front_man": "trust_concierge",
+      "aliases": [
+        "veriweb_advisor",
+        "trust_concierge"
+      ],
+      "url": "veriweb_advisor"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

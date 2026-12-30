@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Open Civic Data · Clean peer</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="mark.svg" />
+    <script type="module" src="./app.js"></script>
+    <script type="module" src="./packages/veriweb-trust-card.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <main>
+      <a id="back" href="./">← VeriWeb</a>
+      <div class="head">
+        <div>
+          <b class="tag">Clean peer demo</b>
+          <h1>Open Civic Data</h1>
+          <p>Explore a fictional city’s sample dataset catalog. Check a peer before connecting to it.</p>
+        </div>
+        <veriweb-trust-card site="./"></veriweb-trust-card>
+      </div>
+      <div id="catalog"></div>
+      <section class="assistant" id="assistant">
+        <h2>Ask the dataset guide</h2>
+        <p>Try asking <strong id="example"></strong></p>
+        <p>
+          Connect with Otari or add a provider key in AI model settings. The provider receives messages and
+          tool results. The guide asks before contacting VeriWeb. Only send public URLs.
+        </p>
+        <p id="assistant-status" role="status">Connecting the assistant… The page works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="settings"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

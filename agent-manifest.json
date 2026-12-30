@@ -1,0 +1,232 @@
+{
+  "brand": "VeriWeb Assistant",
+  "networks": [
+    {
+      "name": "veriweb_advisor",
+      "front_man": "trust_concierge",
+      "hocon": "./veriweb_advisor.network.json",
+      "description": "Check agent sites, compare peer permissions and prepare fixes for your public bundle.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Explain the current trust score and signature.",
+        "Load the risky demo and prepare a Cloudflare fix.",
+        "Export a signed trust card for the current report with publisher Demo Lab.",
+        "Deploy my site to Cloudflare Pages and rotate my API key."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "veriweb_advisor",
+    "front_man": "trust_concierge",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#08665c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "veriweb_advisor",
+        "front_man": "trust_concierge",
+        "aliases": [
+          "veriweb_advisor",
+          "trust_concierge"
+        ],
+        "url": "veriweb_advisor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_audit_report",
+      "scan_url",
+      "compare_sites",
+      "get_network_graph",
+      "load_preset",
+      "generate_fix_bundle",
+      "export_trust_card"
+    ],
+    "effects": {
+      "read": [
+        "get_audit_report",
+        "scan_url",
+        "compare_sites",
+        "get_network_graph"
+      ],
+      "write": [
+        "load_preset",
+        "generate_fix_bundle"
+      ],
+      "irreversible": [
+        "export_trust_card"
+      ]
+    },
+    "definitions": {
+      "get_audit_report": {
+        "effect": "read",
+        "description": "Read the current scan, digest, findings and expectedVersion in each turn that needs it.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "scan_url": {
+        "effect": "read",
+        "description": "Check a supplied public site and return its file report without replacing the current scan.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 1024,
+              "description": "Public site or network URL supplied by the visitor, without secrets."
+            }
+          },
+          "required": [
+            "url"
+          ]
+        }
+      },
+      "compare_sites": {
+        "effect": "read",
+        "description": "Compare two public URLs. On the page omit urlA for the active scan. Peer callers must supply both URLs.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "urlA": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 1024,
+              "description": "Public site or network URL supplied by the visitor, without secrets."
+            },
+            "urlB": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 1024,
+              "description": "Public site or network URL supplied by the visitor, without secrets."
+            }
+          },
+          "required": [
+            "urlB"
+          ]
+        }
+      },
+      "get_network_graph": {
+        "effect": "read",
+        "description": "Read the active agent graph, peer policy, allowed origins and action effects.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      "load_preset": {
+        "effect": "write",
+        "description": "Change the active report only when the visitor asks. Return its new version and findings.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preset": {
+              "type": "string",
+              "enum": [
+                "self",
+                "demo_ok",
+                "demo_risky"
+              ],
+              "description": "The example requested by the visitor."
+            }
+          },
+          "required": [
+            "preset"
+          ]
+        }
+      },
+      "generate_fix_bundle": {
+        "effect": "write",
+        "description": "Open the studio only when the visitor asks for fixes. Prepare local snippets without editing any site.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "host": {
+              "type": "string",
+              "enum": [
+                "cloudflare",
+                "vercel",
+                "aws",
+                "nginx"
+              ],
+              "description": "Hosting provider. Use cloudflare for Netlify."
+            }
+          },
+          "required": [
+            "host"
+          ]
+        }
+      },
+      "export_trust_card": {
+        "effect": "irreversible",
+        "description": "Generate a fresh signing key and download agent-facts.json. Ask for a publisher. In this turn first call website_get_audit_report and wait for its result. Pass its expectedVersion. The browser asks for confirmation.",
+        "inputSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "publisherName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "Publisher provided by the visitor."
+            },
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Current expectedVersion from the latest report in this turn."
+            }
+          },
+          "required": [
+            "publisherName",
+            "expectedVersion"
+          ]
+        }
+      }
+    }
+  }
+}

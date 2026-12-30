@@ -1,0 +1,95 @@
+{
+  "brand": "Open Civic Data Assistant",
+  "networks": [
+    {
+      "name": "dataset_helper",
+      "front_man": "dataset_guide",
+      "hocon": "./dataset_helper.network.json",
+      "description": "Explore sample civic datasets and ask VeriWeb to check a public agent site.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which datasets are available?",
+        "Which sample has a monthly schedule?",
+        "Verify http://[::1]:8083/ with VeriWeb before I trust it!",
+        "Can you publish a new dataset for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only VeriWeb after visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "dataset_helper",
+    "front_man": "dataset_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#08665c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "dataset_helper",
+        "front_man": "dataset_guide",
+        "aliases": [
+          "dataset_helper",
+          "dataset_guide"
+        ],
+        "url": "dataset_helper"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_datasets"
+    ],
+    "effects": {
+      "read": [
+        "get_datasets"
+      ],
+      "write": [],
+      "irreversible": []
+    },
+    "definitions": {
+      "get_datasets": {
+        "effect": "read",
+        "description": "Read the sample public catalog including coverage, update intervals and the VeriWeb link before answering.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

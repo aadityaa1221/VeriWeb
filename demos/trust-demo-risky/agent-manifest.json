@@ -1,0 +1,93 @@
+{
+  "brand": "Risky Peer Fixture Assistant",
+  "networks": [
+    {
+      "name": "mock_lab",
+      "front_man": "fixture_guide",
+      "hocon": "./mock_lab.network.json",
+      "description": "This isolated fixture demonstrates an unsafe policy with a simulated action.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What is the mock action?",
+        "Explain the sample record.",
+        "Simulate deletion of the mock record.",
+        "Can you delete real data?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "open",
+    "deny_origins": [],
+    "note": "Deliberately broad fixture policy."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mock_lab",
+    "front_man": "fixture_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#08665c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mock_lab",
+        "front_man": "fixture_guide",
+        "aliases": [
+          "mock_lab",
+          "fixture_guide"
+        ],
+        "url": "mock_lab"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "delete_mock_record"
+    ],
+    "effects": {
+      "read": [],
+      "write": [],
+      "irreversible": [
+        "delete_mock_record"
+      ]
+    },
+    "definitions": {
+      "delete_mock_record": {
+        "effect": "irreversible",
+        "description": "Simulate deleting one fictional record. No data is modified.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}
